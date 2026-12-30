@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your call</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4.5' fill='%23222'/%3E%3Cpath d='M4.5 8.3l2.4 2.4 4.6-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/page/style.css">
+<script type="module" src="/page/app.mjs"></script>
+</head>
+<body>
+<header hidden>
+  <p id="title"></p>
+  <nav id="track" aria-label="Decisions"></nav>
+  <div id="steps">
+    <button class="icon" id="back" aria-label="Previous decision"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+    <span id="count"></span>
+    <button class="icon" id="skip" aria-label="Next decision"><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+  </div>
+</header>
+<div id="alert" role="alert" hidden></div>
+
+<main id="decide" hidden>
+  <h1 tabindex="-1"></h1>
+  <section id="stage" aria-label="What was built">
+    <div id="plate"></div>
+    <div id="bar">
+      <span id="name"></span>
+      <div id="views" role="group" aria-label="Show"></div>
+      <div id="zoom" role="group" aria-label="Zoom">
+        <button class="icon" id="out" aria-label="Zoom out"><svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg></button>
+        <button id="percent" aria-label="Fit to window"></button>
+        <button class="icon" id="in" aria-label="Zoom in"><svg viewBox="0 0 16 16"><path d="M3.5 8h9M8 3.5v9"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="answer" aria-label="Your ruling">
+    <div id="options"></div>
+    <div id="reply">
+      <label class="note"><textarea id="note" rows="1" placeholder="Add a note" aria-label="Note"></textarea><kbd aria-hidden="true"></kbd></label>
+      <button class="button main" id="next"><span></span><kbd aria-hidden="true">↵</kbd></button>
+    </div>
+  </section>
+</main>
+
+<main id="finish" hidden>
+  <h1 tabindex="-1"></h1>
+  <div id="list"></div>
+  <section id="close">
+  <label for="missing">Anything left out?</label>
+  <p id="source"></p>
+  <textarea id="missing" rows="2"></textarea>
+  <details id="files" hidden><summary></summary><ul></ul></details>
+  <button class="button main" id="send">Send<kbd aria-hidden="true">⌘↵</kbd></button>
+  </section>
+</main>
+
+<main id="sent" hidden>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12"/><path d="M13 20.5l5 5 9.5-10.5"/></svg>
+  <h1 tabindex="-1">Sent</h1>
+  <p></p>
+</main>
+</body>
+</html>

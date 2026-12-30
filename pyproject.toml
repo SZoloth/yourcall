@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yourcall"
+version = "0.1.0"
+description = "A person rules on the taste and design decisions an agent made without being asked"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Sam Zoloth"}]
+keywords = ["agents", "coding-agents", "code-review", "human-in-the-loop", "cli"]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://primitives.szoloth.com/yourcall"
+Source = "https://github.com/SZoloth/yourcall"
+
+[project.scripts]
+yourcall = "yourcall:cli"
+
+[tool.setuptools]
+py-modules = ["yourcall"]
+packages = ["yourcall_core"]
+
+[tool.setuptools.package-data]
+yourcall_core = ["page/*", "demo/*"]

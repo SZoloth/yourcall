@@ -1,0 +1,225 @@
+{
+ "title": "Trail log: new toolbar and export",
+ "decisions": [
+  {
+   "id": "empty-state",
+   "question": "What does a new user see before any walks?",
+   "impact": "medium",
+   "anchor": {
+    "html": "empty.html",
+    "file": "src/screens/Walks.tsx",
+    "line": 22,
+    "diff": "@@ -22,2 +22,3 @@\n export function Walks({ walks }) {\n+  if (walks.length === 0) return <EmptyWalks />;\n   return <List items={walks} />;"
+   },
+   "chosen": {
+    "label": "A drawn route and a Record button",
+    "tradeoff": "One more drawing and animation to keep working",
+    "why": "The screen was blank, and new users had nowhere to go."
+   },
+   "alternatives": [
+    {
+     "label": "One line of text",
+     "tradeoff": "Loads instantly and needs no upkeep, but gives no next step"
+    },
+    {
+     "label": "Three sample walks",
+     "tradeoff": "Shows the finished screen, but people must delete them"
+    }
+   ]
+  },
+  {
+   "id": "toolbar",
+   "question": "Where does the toolbar sit?",
+   "impact": "high",
+   "anchor": {
+    "image": "toolbar-bottom.svg",
+    "before": "toolbar-top.svg",
+    "file": "src/app.css",
+    "line": 11,
+    "diff": "@@ -11,4 +11,5 @@\n .toolbar {\n-  top: 0;\n+  bottom: 0;\n+  position: fixed;\n   height: 64px;\n }"
+   },
+   "chosen": {
+    "label": "Fixed to the bottom",
+    "tradeoff": "Covers the last row of the list until you scroll",
+    "why": "Within reach of a thumb while walking.",
+    "image": "toolbar-bottom.svg"
+   },
+   "alternatives": [
+    {
+     "label": "Fixed to the top",
+     "tradeoff": "Familiar from the old version, but needs a second hand on a phone",
+     "image": "toolbar-top.svg"
+    },
+    {
+     "label": "Down the left side",
+     "tradeoff": "Fits more rows on a tablet, but takes an eighth of the width",
+     "image": "toolbar-side.svg"
+    },
+    {
+     "label": "One floating button",
+     "tradeoff": "Leaves the most room for walks, but hides Map and Export",
+     "image": "toolbar-float.svg"
+    }
+   ]
+  },
+  {
+   "id": "location-export",
+   "question": "Does an exported file include the exact start point?",
+   "impact": "high",
+   "anchor": {
+    "file": "src/export/gpx.ts",
+    "line": 38,
+    "diff": "@@ -38,3 +38,3 @@\n export function toGpx(walk: Walk): string {\n-  const points = walk.points;\n+  const points = trimStart(walk.points, 200);\n   return header(walk) + points.map(point).join(\"\");"
+   },
+   "chosen": {
+    "label": "No, the first 200 m are cut",
+    "tradeoff": "The file no longer matches the walk you recorded",
+    "why": "A shared file would otherwise show where someone lives."
+   },
+   "alternatives": [
+    {
+     "label": "Yes, export everything",
+     "tradeoff": "Matches the recording exactly, but reveals a home address"
+    },
+    {
+     "label": "Ask on every export",
+     "tradeoff": "The person decides, at the cost of one more step each time"
+    }
+   ]
+  },
+  {
+   "id": "delete-undo",
+   "question": "What happens when a walk is deleted?",
+   "impact": "high",
+   "anchor": {
+    "file": "src/walks/remove.ts",
+    "line": 9,
+    "diff": "@@ -9,4 +9,4 @@\n export async function removeWalk(id: string) {\n-  if (!confirm(\"Delete this walk?\")) return;\n-  await db.walks.delete(id);\n+  await db.walks.update(id, { deletedAt: Date.now() });\n+  toast(\"Walk deleted\", { undo: () => restoreWalk(id), seconds: 8 });\n }"
+   },
+   "chosen": {
+    "label": "It goes at once, with 8 seconds to undo",
+    "tradeoff": "A slip is final after 8 seconds",
+    "why": "The confirm box was dismissed without reading."
+   },
+   "alternatives": [
+    {
+     "label": "Keep the confirm box",
+     "tradeoff": "Harder to delete by accident, but slows every deletion"
+    },
+    {
+     "label": "Move it to a Trash screen for 30 days",
+     "tradeoff": "Safest, but adds a screen to build and explain"
+    }
+   ]
+  },
+  {
+   "id": "units",
+   "question": "Which distance unit is the default?",
+   "impact": "medium",
+   "anchor": {
+    "file": "src/settings/defaults.ts",
+    "line": 4,
+    "diff": "@@ -4,3 +4,3 @@\n export const defaults = {\n-  units: \"km\",\n+  units: navigator.language === \"en-US\" ? \"mi\" : \"km\",\n };"
+   },
+   "chosen": {
+    "label": "Miles for US English, kilometers elsewhere",
+    "tradeoff": "No setup, but wrong when the phone's language does not match how someone measures"
+   },
+   "alternatives": [
+    {
+     "label": "Always kilometers",
+     "tradeoff": "Predictable and simpler to test, but wrong for most US walkers"
+    },
+    {
+     "label": "Ask on first launch",
+     "tradeoff": "Always right, but adds a step before the first walk"
+    }
+   ]
+  },
+  {
+   "id": "sort",
+   "question": "In what order are walks listed?",
+   "impact": "medium",
+   "anchor": {
+    "file": "src/walks/query.ts",
+    "line": 15,
+    "diff": "@@ -15,3 +15,3 @@\n export const listWalks = () =>\n-  db.walks.orderBy(\"name\")\n+  db.walks.orderBy(\"startedAt\").reverse()\n     .toArray();"
+   },
+   "chosen": {
+    "label": "Newest first",
+    "tradeoff": "An old route takes scrolling to find",
+    "why": "People open the app to see the walk they just finished."
+   },
+   "alternatives": [
+    {
+     "label": "By name",
+     "tradeoff": "Better for finding a repeated route, but buries the latest walk"
+    }
+   ]
+  },
+  {
+   "id": "autopause",
+   "question": "Does recording pause when you stop moving?",
+   "impact": "medium",
+   "anchor": {
+    "file": "src/record/recorder.ts",
+    "line": 51,
+    "diff": "@@ -51,3 +51,4 @@\n   onPoint(p: Point) {\n+    if (this.stillFor(p, 90)) return this.pause();\n     this.points.push(p);\n   }"
+   },
+   "chosen": {
+    "label": "Yes, after 90 seconds still",
+    "tradeoff": "Pace stays clean through stops, but time no longer matches the clock"
+   },
+   "alternatives": [
+    {
+     "label": "Never pause",
+     "tradeoff": "Total time stays true, but a lunch stop ruins the pace"
+    },
+    {
+     "label": "Pause after 20 seconds",
+     "tradeoff": "Cleaner pace, but it triggers at road crossings"
+    }
+   ]
+  },
+  {
+   "id": "export-name",
+   "question": "How are exported files named?",
+   "impact": "low",
+   "anchor": {
+    "file": "src/export/name.ts",
+    "line": 2,
+    "diff": "@@ -2,2 +2,2 @@\n export const fileName = (w: Walk) =>\n-  `${w.id}.gpx`;\n+  `${day(w.startedAt)} ${w.name}.gpx`;"
+   },
+   "chosen": {
+    "label": "Date, then the walk’s name",
+    "tradeoff": "Files sort by date, but repeats of one route are scattered"
+   },
+   "alternatives": [
+    {
+     "label": "Name, then date",
+     "tradeoff": "Groups repeated routes together, but loses date order in a folder"
+    }
+   ]
+  },
+  {
+   "id": "empty-distance",
+   "question": "What shows when a walk has no distance yet?",
+   "impact": "low",
+   "anchor": {
+    "file": "src/walks/Row.tsx",
+    "line": 18,
+    "diff": "@@ -18,3 +18,3 @@\n   <span className=\"distance\">\n-    {km(walk.distance)}\n+    {walk.distance ? km(walk.distance) : \"Recording\"}\n   </span>"
+   },
+   "chosen": {
+    "label": "The word Recording",
+    "tradeoff": "Says why there is no number, but puts a word in a column of figures"
+   },
+   "alternatives": [
+    {
+     "label": "0.0 km",
+     "tradeoff": "Keeps the column aligned, but looks like a failed walk"
+    }
+   ]
+  }
+ ]
+}

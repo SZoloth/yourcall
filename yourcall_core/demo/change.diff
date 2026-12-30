@@ -1,0 +1,81 @@
+diff --git a/src/screens/Walks.tsx b/src/screens/Walks.tsx
+--- a/src/screens/Walks.tsx
++++ b/src/screens/Walks.tsx
+@@ -22,2 +22,3 @@
+ export function Walks({ walks }) {
++  if (walks.length === 0) return <EmptyWalks />;
+   return <List items={walks} />;
+diff --git a/src/app.css b/src/app.css
+--- a/src/app.css
++++ b/src/app.css
+@@ -11,4 +11,5 @@
+ .toolbar {
+-  top: 0;
++  bottom: 0;
++  position: fixed;
+   height: 64px;
+ }
+diff --git a/src/export/gpx.ts b/src/export/gpx.ts
+--- a/src/export/gpx.ts
++++ b/src/export/gpx.ts
+@@ -38,3 +38,3 @@
+ export function toGpx(walk: Walk): string {
+-  const points = walk.points;
++  const points = trimStart(walk.points, 200);
+   return header(walk) + points.map(point).join("");
+diff --git a/src/walks/remove.ts b/src/walks/remove.ts
+--- a/src/walks/remove.ts
++++ b/src/walks/remove.ts
+@@ -9,4 +9,4 @@
+ export async function removeWalk(id: string) {
+-  if (!confirm("Delete this walk?")) return;
+-  await db.walks.delete(id);
++  await db.walks.update(id, { deletedAt: Date.now() });
++  toast("Walk deleted", { undo: () => restoreWalk(id), seconds: 8 });
+ }
+diff --git a/src/settings/defaults.ts b/src/settings/defaults.ts
+--- a/src/settings/defaults.ts
++++ b/src/settings/defaults.ts
+@@ -4,3 +4,3 @@
+ export const defaults = {
+-  units: "km",
++  units: navigator.language === "en-US" ? "mi" : "km",
+ };
+diff --git a/src/walks/query.ts b/src/walks/query.ts
+--- a/src/walks/query.ts
++++ b/src/walks/query.ts
+@@ -15,3 +15,3 @@
+ export const listWalks = () =>
+-  db.walks.orderBy("name")
++  db.walks.orderBy("startedAt").reverse()
+     .toArray();
+diff --git a/src/record/recorder.ts b/src/record/recorder.ts
+--- a/src/record/recorder.ts
++++ b/src/record/recorder.ts
+@@ -51,3 +51,4 @@
+   onPoint(p: Point) {
++    if (this.stillFor(p, 90)) return this.pause();
+     this.points.push(p);
+   }
+diff --git a/src/export/name.ts b/src/export/name.ts
+--- a/src/export/name.ts
++++ b/src/export/name.ts
+@@ -2,2 +2,2 @@
+ export const fileName = (w: Walk) =>
+-  `${w.id}.gpx`;
++  `${day(w.startedAt)} ${w.name}.gpx`;
+diff --git a/src/walks/Row.tsx b/src/walks/Row.tsx
+--- a/src/walks/Row.tsx
++++ b/src/walks/Row.tsx
+@@ -18,3 +18,3 @@
+   <span className="distance">
+-    {km(walk.distance)}
++    {walk.distance ? km(walk.distance) : "Recording"}
+   </span>
+diff --git a/src/sync/upload.ts b/src/sync/upload.ts
+--- a/src/sync/upload.ts
++++ b/src/sync/upload.ts
+@@ -27,2 +27,2 @@
+   for (const walk of pending) {
+-    await upload(walk);
++    await upload(walk, { retries: 5 });

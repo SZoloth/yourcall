@@ -1,0 +1,193 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "yourcall packet",
+ "description": "The decisions a person is asked to rule on. `yourcall check` also refuses empty trade-offs, repeated labels and repeated ids.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "decisions"
+ ],
+ "properties": {
+  "schema": {
+   "const": "yourcall-packet/1"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "listed_by": {
+   "enum": [
+    "author",
+    "separate pass"
+   ],
+   "default": "author"
+  },
+  "decisions": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 50,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "question",
+     "impact",
+     "anchor",
+     "chosen",
+     "alternatives"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+     },
+     "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "impact": {
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What was built: a hunk, a picture or a page.",
+      "anyOf": [
+       {
+        "required": [
+         "file",
+         "diff"
+        ]
+       },
+       {
+        "required": [
+         "image"
+        ]
+       },
+       {
+        "required": [
+         "html"
+        ]
+       }
+      ],
+      "dependentRequired": {
+       "file": [
+        "diff"
+       ],
+       "diff": [
+        "file"
+       ],
+       "before": [
+        "image"
+       ]
+      },
+      "properties": {
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+       },
+       "line": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "diff": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "description": "The hunk, copied exactly from the diff."
+       },
+       "image": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Path to png, jpg, gif, webp, avif or svg, relative to the packet. Give every option one of the same size."
+       },
+       "before": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+       },
+       "html": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "One file; it can reach no network."
+       }
+      }
+     },
+     "chosen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "tradeoff"
+      ],
+      "properties": {
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+       },
+       "tradeoff": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600,
+        "description": "What this option really costs or gains."
+       },
+       "why": {
+        "type": "string",
+        "maxLength": 600
+       },
+       "image": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Path to png, jpg, gif, webp, avif or svg, relative to the packet. Give every option one of the same size."
+       }
+      }
+     },
+     "alternatives": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "tradeoff"
+       ],
+       "properties": {
+        "label": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 160
+        },
+        "tradeoff": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 600,
+         "description": "What this option really costs or gains."
+        },
+        "image": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 1000,
+         "description": "Path to png, jpg, gif, webp, avif or svg, relative to the packet. Give every option one of the same size."
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

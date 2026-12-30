@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "yourcall result",
+ "description": "What review, resume and status print with --json. A change to this shape raises the number in schema.",
+ "oneOf": [
+  {
+   "title": "no answer yet (exit 3)",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["schema", "session", "status", "summary"],
+   "properties": {
+    "schema": {"const": "yourcall-result/1"},
+    "session": {"type": "string", "pattern": "^[0-9]{8}-[a-z0-9]{6}$"},
+    "status": {"const": "pending"},
+    "summary": {"type": "string"}
+   }
+  },
+  {
+   "title": "answered (exit 0 for accepted, 1 for changes)",
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["schema", "session", "status", "summary", "changes", "missing", "accepted", "unlisted_files",
+                "unlisted_file_count", "unverified_anchors", "diff_checked", "next_after"],
+   "properties": {
+    "schema": {"const": "yourcall-result/1"},
+    "session": {"type": "string", "pattern": "^[0-9]{8}-[a-z0-9]{6}$"},
+    "status": {"enum": ["accepted", "changes"]},
+    "summary": {"type": "string"},
+    "changes": {
+     "type": "array",
+     "description": "Decisions the person changed, rejected or noted. A long list is cut: see next_after.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "verdict", "chosen", "picked", "note", "at"],
+      "properties": {
+       "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"},
+       "question": {"type": "string"},
+       "verdict": {"enum": ["accepted", "alternative", "rejected"], "description": "accepted appears here when it has a note."},
+       "chosen": {"type": "string", "description": "What was built."},
+       "picked": {"type": ["string", "null"], "description": "What to build instead or keep; null when every option was rejected."},
+       "note": {"type": "string"},
+       "at": {"type": "string", "description": "path, path:line, or the picture or page."},
+       "ask": {"type": "string", "description": "Present when every option was rejected with no note: what to do about it."}
+      }
+     }
+    },
+    "missing": {"type": "string", "description": "What the person says the list left out."},
+    "accepted": {"type": "array", "items": {"type": "string"}},
+    "unlisted_files": {"type": "array", "items": {"type": "string"}, "description": "At most 20 changed files that no decision points at."},
+    "unlisted_file_count": {"type": "integer", "minimum": 0},
+    "unverified_anchors": {"type": "array", "items": {"type": "string"}, "description": "Ids whose hunk is not in the diff."},
+    "diff_checked": {"type": "boolean", "description": "False when no diff was given: then the two lists above are empty because nothing was checked."},
+    "next_after": {"type": ["integer", "null"], "minimum": 1, "description": "Pass to status --after for the rest of changes."}
+   }
+  }
+ ]
+}
