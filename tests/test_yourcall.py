@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -184,6 +185,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(set(r.page), {p.name for p in server.PAGE.iterdir()})
         self.assertIn(b"</html>", r.page["index.html"][0])
 
+    def test_server_bind_makes_no_reverse_dns_lookup(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("reverse DNS lookup")):
+            with server.Server((server.HOST, 0), server.Handler) as srv:
+                self.assertEqual(srv.server_name, server.HOST)
+                self.assertGreater(srv.server_port, 0)
+
 
 class Contract(unittest.TestCase):
     def test_an_unknown_version_says_upgrade(self):
@@ -234,6 +241,7 @@ class Running(unittest.TestCase):
 
     def start(self, raw=None, *args):
         done = self.run_tool("review", "-", "--no-open", "--wait", "0", "--json", *args, stdin=raw or make(), code=3)
+        self.assertTrue(done.stdout.strip(), f"no JSON on stdout; stderr: {done.stderr}")
         res = json.loads(done.stdout)
         self.assertEqual(res["status"], "pending")
         return res["session"], done.stderr.split("open at ")[1].split()[0]

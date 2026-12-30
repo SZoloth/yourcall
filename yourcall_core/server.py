@@ -10,6 +10,7 @@ import os
 import secrets
 import shlex
 import shutil
+import socketserver
 import subprocess
 import sys
 import threading
@@ -226,6 +227,11 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def server_bind(self):
+        """Bind without HTTPServer's socket.getfqdn(host), avoiding reverse DNS lookups that stall on macOS CI."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def handle_error(self, request, client_address):
         pass  # a closed tab is not an error
